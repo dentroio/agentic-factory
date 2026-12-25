@@ -1,7 +1,7 @@
 ---
 title: "Adopting the factory"
 description: "Two-repo model: engine vs product, template vs BYO, what to copy and what not to"
-last_verified: 2026-12-24
+last_verified: 2026-12-25
 covers_wos:
   - WO-1008
   - WO-1052
@@ -64,6 +64,10 @@ Prefer the terminal? Two Makefile targets cover the same ground:
 - **`make init`** (`scripts/factory_init.py`) — scaffolds a product repo in place: `docs/project_management/work_orders/`, `docs/factory/runs/.gitkeep`, `docs/factory/patterns.md`, a root `factory.yaml`, and a copy of `docs/adopters/PROCESS.md` as `AGENT_PROCESS.md`. Pass `--sample-wo` to also drop a minimal `WO-001-hello.md`. Non-interactive flags (`--name`, `--verify`, `--ui-url`, `--force`) let you run it from scripts; it refuses to overwrite existing files unless `--force` is given, and prints next steps (labels to create, pointing engine prefs at the repo, running `make doctor`).
 
 Run `make init` to scaffold, then `make doctor` to confirm the wiring — or do both from the Authentication page's **Prepare files** button.
+
+## Draft server ports (multi-agent setups)
+
+If you run more than one coding agent (Cursor, Claude, Codex, Gemini) against the same product, each agent's draft server now binds a **distinct port** (Cursor 8101, Claude 8102, Codex 8103, Gemini 8104). This avoids the `Address already in use` failures that previously let one agent silently win the port and left the orchestrator talking to a stale draft server. If a draft server still fails to bind, the log names the port and the likely conflicting process so you can resolve it (e.g. `lsof -i :810x`).
 
 ## Queue safety: product-only Work Orders
 
