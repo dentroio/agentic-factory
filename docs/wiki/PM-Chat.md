@@ -1,7 +1,7 @@
 ---
 title: "PM Chat"
 description: "Plain-language project lead: create WOs, dispatch, merge, phases — against your product"
-last_verified: 2026-08-31
+last_verified: 2026-12-27
 covers_wos: []
 doc_owner: factory-team
 ---

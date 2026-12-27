@@ -15,16 +15,25 @@ LOG_DIR := $(HOME)/Library/Logs/factory-agent$(INSTANCE_SFX)
 PYTHON ?= python3
 
 .PHONY: help \
-        agent-setup doctor init \
+        install sync agent-setup doctor init \
         test pre-pr-check secrets ci-local smoke \
         up down logs restart \
-        agent-install agent-remove agent-start agent-stop agent-logs agent-status agent-once \
+        agent-install agent-remove agent-start agent-stop agent-run agent-logs agent-status agent-once \
         docs-check docs-check-strict docs-gdrive \
         oryntra-open
 
 help:  ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
 	  awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-22s\033[0m %s\n", $$1, $$2}'
+
+install:  ## Install local unit-test deps (same set CI installs)
+	$(PYTHON) -m pip install pytest pytest-asyncio httpx PyYAML
+	@echo "Optional: brew install gitleaks   # required for make secrets / make ci-local"
+
+sync:  ## Fast-forward main from origin (does not rebuild Docker)
+	@git checkout main
+	@git pull --ff-only origin main
+	@echo "Pulled origin/main. Rebuild the stack with: make restart"
 
 agent-setup:  ## First-time setup — stores secrets in macOS Keychain
 	@bash scripts/agent-setup.sh
@@ -103,7 +112,7 @@ restart:  ## Rebuild and restart all factory services
 	docker compose -f docker-compose.status.yml build
 	@bash scripts/compose-with-env.sh up -d --force-recreate
 
-pin-base-images:  ## Pre-pull Docker base images used by Clarion builds (run daily to avoid DeadlineExceeded)
+pin-base-images:  ## Pre-pull common Docker base images (optional; avoids pull timeouts)
 	docker pull node:20-alpine
 	docker pull nginx:alpine
 	docker pull python:3.12-slim
@@ -122,12 +131,29 @@ agent-start:  ## Start the agent daemon (must be installed first)
 agent-stop:  ## Stop the agent daemon (restarts at next login — use agent-remove to uninstall)
 	launchctl kill SIGTERM "gui/$$(id -u)/$(LABEL)" 2>/dev/null || true
 
+agent-run:  ## Run the agent runner in the foreground (Ctrl-C to stop)
+	@bash services/agent-runner/run-local.sh
+
 agent-logs:  ## Tail live agent logs
 	@mkdir -p $(LOG_DIR)
 	@tail -f $(LOG_DIR)/out.log $(LOG_DIR)/err.log
 
-agent-status:  ## Show whether the agent daemon is running
-	@launchctl list | grep "$(LABEL)" || echo "$(LABEL) is not loaded"
+agent-status:  ## Show whether the agent daemon is loaded and running
+	@bash -c 'set -o pipefail; launchctl list | awk -v prefix="$(LABEL)" '\'' \
+	  $$3 == prefix || index($$3, prefix "-") == 1 { \
+	    found=1; \
+	    if ($$1 == "-") { \
+	      stopped=1; \
+	      print $$3 " is loaded but not running — try: make agent-start"; \
+	    } else print $$3 " is running (pid " $$1 ")"; \
+	  } \
+	  END { \
+	    if (!found) { \
+	      print prefix " is not loaded — run: make agent-install"; \
+	      exit 1; \
+	    } \
+	    if (stopped) exit 1; \
+	  }'\'''
 
 agent-once:  ## Run the agent runner once (claims one WO then exits) — useful for testing
 	@bash services/agent-runner/run-local.sh --once

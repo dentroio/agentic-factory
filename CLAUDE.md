@@ -42,9 +42,10 @@ After deploying code changes, **do not commit** until the user confirms the runn
 ## One-time setup
 
 ```bash
-make install          # install dependencies
-pre-commit install    # install git hooks
+make install          # install unit-test dependencies (pytest, httpx, PyYAML)
 ```
+
+There is no `.pre-commit-config.yaml` in this repo — skip `pre-commit install`.
 
 ## Local gate before every PR
 

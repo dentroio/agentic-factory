@@ -1,7 +1,7 @@
 ---
 title: "Doc Writer Agent"
 description: "Optional engine workflow that refreshes wiki pages; adopters do not need it"
-last_verified: 2026-08-31
+last_verified: 2026-12-27
 covers_wos:
   - WO-1052
 doc_owner: factory-team

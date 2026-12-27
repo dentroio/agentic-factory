@@ -1,7 +1,7 @@
 ---
 title: "Intelligence Loop"
 description: "How the factory autonomously detects and handles recurring problems without human intervention"
-last_verified: 2026-08-18
+last_verified: 2026-12-27
 covers_wos: []
 doc_owner: factory-team
 ---
@@ -95,12 +95,14 @@ The factory floor's **Intelligence Loop** panel shows the last pass result: when
 
 To check via API:
 ```bash
-curl -s http://localhost:8100/api/intelligence/status | python3 -m json.tool
+curl -s http://localhost:8100/api/intelligence/status \
+  -H "Authorization: Bearer $API_SECRET" | python3 -m json.tool
 ```
 
 To trigger a manual pass immediately (without waiting for the next 10-minute tick):
 ```bash
-curl -s -X POST http://localhost:8100/api/intelligence/run
+curl -s -X POST http://localhost:8100/api/intelligence/run \
+  -H "Authorization: Bearer $API_SECRET"
 ```
 
 The result is also persisted to `/data/intelligence_last_run.json` inside the orchestrator container, so it survives restarts and is visible immediately when the container comes back up.

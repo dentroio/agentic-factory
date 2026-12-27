@@ -1,6 +1,6 @@
 # WO-1108 — Run more than one factory on a machine (instance namespace)
 
-**Status:** In Progress (part 1: secrets, prefs, ports, compose, Make)
+**Status:** 🟡 Part 1 complete (merged 2026-11-07, #449); part 2 still open
 **Priority:** P1
 **Effort:** M
 **Services:** scripts | docker-compose | agent-runner | status-site | orchestrator

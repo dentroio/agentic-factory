@@ -1,7 +1,7 @@
 ---
 title: "Work Orders"
 description: "Spec shape, risk tiers, effort, and queue lifecycle in the product repo"
-last_verified: 2026-08-31
+last_verified: 2026-12-27
 covers_wos: []
 doc_owner: factory-team
 ---

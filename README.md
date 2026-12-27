@@ -33,8 +33,10 @@ The factory ships Docker services that run alongside your project:
 **Start it (macOS — uses Keychain for secrets):**
 
 ```bash
+make install                  # unit-test deps (needed later for make ci-local)
 make agent-setup              # when asked for GitHub repo, enter owner/your-product
 make up
+make agent-install
 open http://localhost:8099
 ```
 

@@ -1,7 +1,7 @@
 ---
 title: "Agentic Engineering Factory"
 description: "Overview: engine vs product, how it works, where to start"
-last_verified: 2026-08-31
+last_verified: 2026-12-27
 covers_wos: []
 doc_owner: factory-team
 ---

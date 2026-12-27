@@ -1,7 +1,7 @@
 ---
 title: "LLM Harness"
 description: "How the factory wraps coding LLMs — tool policy, trust boundaries, memory, cost, gates"
-last_verified: 2026-09-06
+last_verified: 2026-12-27
 covers_wos:
   - WO-1093
   - WO-1055
@@ -79,7 +79,7 @@ to stop new claims when weekly estimated spend meets the cap. `0` (default) disa
 
 ## What remains open
 
-- **CD enablement** — deferred; plan separately, then Settings → Deploy & Harness after a `factory-deploy` runner is online
+- **CD** — workflow shipped (WO-1094). Enable it in Settings → Deploy & Harness only while a self-hosted runner labeled `factory-deploy` is online
 - **Observability endpoint** — set `METRICS_ENDPOINT` on the same page (Observability section); must be reachable from GitHub Actions
 - **True sandbox** — Bash inside the allowlist is still powerful; worktree + gates are the remaining defense
 - **Subscription CLI billing** — coding runs via Claude/Cursor/Codex/Gemini CLIs still estimate tokens (providers do not always expose usage)
