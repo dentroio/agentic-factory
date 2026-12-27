@@ -1,7 +1,7 @@
 ---
 title: "Getting Started"
 description: "From zero to first Work Order: UI product setup, engine, LOCAL_REPO_PATH, factory.yaml"
-last_verified: 2026-09-04
+last_verified: 2026-12-27
 covers_wos:
   - WO-1091
 doc_owner: factory-team
@@ -46,13 +46,14 @@ Linux: you can run Docker services, but you must put secrets in `.env` yourself 
 ```bash
 git clone https://github.com/dentroio/agentic-factory.git
 cd agentic-factory
+make install       # unit-test deps; optional until you run make ci-local
 make agent-setup   # optional if you prefer to enter secrets only in the UI
 make up
 make agent-install
 open http://localhost:8099
 ```
 
-`make agent-setup` can store a token and a default repo; you can also finish entirely in the UI.
+`make agent-setup` can store a token and a default repo; you can also finish entirely in the UI. Confirm wiring with `make doctor` before the first Work Order.
 
 ## Step 3 — Interactive Get Started (preferred)
 
@@ -121,7 +122,7 @@ Details: [Product Profile](Product-Profile).
 | Check | OK when |
 |-------|---------|
 | Dashboard | Lists product WOs; Auth product checkout “ready” |
-| Runner | `make agent-status` shows loaded; logs show polling |
+| Runner | `make agent-status` shows **running** (loaded-but-stopped is not enough); logs show polling |
 | First WO | PR opens on **product** GitHub; verify URL is your app |
 | Doctor | `make doctor` hard checks pass |
 

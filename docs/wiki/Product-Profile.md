@@ -1,7 +1,7 @@
 ---
 title: "Product Profile (factory.yaml)"
 description: "How the engine loads verify, UI hints, Compose, and patterns from the product repo"
-last_verified: 2026-08-31
+last_verified: 2026-12-27
 covers_wos: []
 doc_owner: factory-team
 ---

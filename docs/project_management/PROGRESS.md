@@ -1,6 +1,6 @@
 # Dentro AI Factory — Progress Tracker
 
-_Last updated: 2026-09-21_
+_Last updated: 2026-12-27_
 
 ---
 
@@ -19,6 +19,7 @@ Update this file **at the time of merge**, not before.
 
 | WO | Title | Priority | Status | Merged |
 |----|-------|----------|--------|--------|
+| WO-1108 | Run more than one factory on a machine (instance namespace) | P1 | 🟡 Part 1 complete; part 2 open | 2026-11-07 (part 1, #449) |
 | WO-1106 | Apply `agent-pr` on runner PRs and correct engine CI docs | P2 | ✅ Complete | 2026-09-21 |
 | WO-1107 | Product Work Order Protocol support (non-numeric IDs, protocol states, second instance) | P1 | 🔵 Open (Draft) | |
 | WO-1105 | Harden JS/TS security scan + record API token usage | P2 | ✅ Complete | 2026-09-14 |
@@ -91,6 +92,8 @@ Update this file **at the time of merge**, not before.
 
 | Fix | Description | Date |
 |-----|-------------|------|
+| chore/dependency-floors | Raise pip floors to current minor and patch releases (#471) | 2026-12-13 |
+| test/status-site | Keep merged-PR window fixtures inside the rolling cutoff (#451) | 2026-11-07 |
 | fix/factory-wo-retry-ui | Wire existing retry endpoint into the WO detail page and PM board (#274) | 2026-08-21 |
 | fix/factory-stall-alert | Alert when dispatch queue stalls fully held (#270) | 2026-08-20 |
 | feat/watchdog | Surface GitHub Actions runs waiting on approval (#267) | 2026-08-20 |

@@ -1,7 +1,7 @@
 ---
 title: "Dashboard Guide"
 description: "Tabs and settings at localhost:8099 — Overview, Guide, PM, Engineering, Plan, Factory, WO threads"
-last_verified: 2026-09-07
+last_verified: 2026-12-27
 covers_wos: ["WO-1095", "WO-1096"]
 doc_owner: factory-team
 ---
@@ -23,7 +23,7 @@ Every page has a **?** button (top right) with short, page-specific help. Prefer
 - **Active WO** — claim, backend, step, age, last push, CI badge  
 - **Pending validation** — human checkpoint waiting  
 - **Pending approval** — P1 (etc.) pre-dispatch Approve / Skip / Hold  
-- **Agent-runner** — online if draft server `:8101` answers  
+- **Agent-runner** — online if a host draft server answers (primary `:8101`, or claude/cursor/codex/gemini on `:8102`–`:8105`)  
 - **WO board / PR queue / CI / Dispatch queue** — enriched cards and checks  
 
 ## Guide (`/guide`)

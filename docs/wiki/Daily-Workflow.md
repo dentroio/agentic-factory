@@ -1,7 +1,7 @@
 ---
 title: "Daily Workflow"
 description: "Day-to-day loop: start the engine, dispatch Work Orders on your product, review, merge"
-last_verified: 2026-08-31
+last_verified: 2026-12-27
 covers_wos: []
 doc_owner: factory-team
 ---
@@ -17,7 +17,8 @@ The engine remembers queue state for the **product** (`GITHUB_REPO`): open WOs, 
 ```bash
 make up
 open http://localhost:8099
-make agent-status    # launchd runner; or make agent-run for a foreground session
+make agent-status    # must say running; make agent-start if loaded but stopped
+# or: make agent-run  for a foreground session
 ```
 
 Orchestrator polls product GitHub (~5 min). Dashboard refreshes ~60s. If WOs list but nothing implements, check `LOCAL_REPO_PATH` — [Troubleshooting](Troubleshooting).

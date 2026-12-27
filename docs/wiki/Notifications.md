@@ -1,7 +1,7 @@
 ---
 title: "Notifications"
 description: "ntfy and Slack alerts for product WO lifecycle events from the engine"
-last_verified: 2026-08-31
+last_verified: 2026-12-27
 covers_wos: []
 doc_owner: factory-team
 ---
@@ -59,7 +59,7 @@ Socket Mode bot for two-way PM-style chat from Slack (`SLACK_BOT_TOKEN` + `SLACK
 If silent:
 
 1. ntfy badge must show Set  
-2. `docker logs factory-orchestrator` after a test  
+2. `docker logs agentic-factory-orchestrator-1` after a test  
 3. Self-hosted: orchestrator container must reach `NTFY_SERVER`  
 4. Slack: webhook still valid in the workspace  
 

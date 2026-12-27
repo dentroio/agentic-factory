@@ -1,7 +1,7 @@
 ---
 title: "Phases and Milestones"
 description: "Dispatch order (phases) vs delivery gates (milestones) for product Work Orders"
-last_verified: 2026-08-31
+last_verified: 2026-12-27
 covers_wos: []
 doc_owner: factory-team
 ---

@@ -1,6 +1,6 @@
 # Dentro AI Factory — Capability Status
 
-_Last updated: 2026-09-20_
+_Last updated: 2026-12-27_
 
 A living registry of what the system can do, at what fidelity, and what's still open.
 
@@ -135,6 +135,7 @@ A living registry of what the system can do, at what fidelity, and what's still 
 | Engine CD workflow (`deploy.yml`) | ✅ | Self-hosted `factory-deploy`; `FACTORY_CD_ENABLED=true`; env-file + keychain notes in CD plan | WO-1094 |
 | Factory smoke (`make smoke`) | ✅ | status-site 200 + orchestrator up (200/401) | WO-1094 |
 | Settings → Deploy & Harness UI | ✅ | Toggle CD + harness prefs + METRICS_ENDPOINT without file edits | WO-1095, WO-1099 |
+| Multi-instance namespace (`FACTORY_INSTANCE`) | 🟡 | Part 1: Keychain, prefs, logs, compose ports. Part 2 (per-instance launchd labels / draft ports) still open | WO-1108 |
 | Program BACKLOG checklist | ✅ | `docs/project_management/BACKLOG.md` ordered todos | WO-1095 |
 | In-app factory guide + refreshed `?` help | ✅ | Overview panel, `/guide`, HELP map for all major routes | WO-1096 |
 
@@ -169,6 +170,8 @@ as tag `legacy-annotation-extension` — do not load it.
 
 | Date | Capability | WO / Fix |
 |------|------------|----|
+| 2026-12-13 | Pip dependency floors raised to current minor/patch | #471 |
+| 2026-11-07 | Instance namespace part 1 — secrets, prefs, logs, ports | WO-1108 (#449) |
 | 2026-09-20 | Runner applies `agent-pr`; engine CI docs match the live four required checks | WO-1106 |
 | 2026-09-15 | Engine CD enabled — `factory-deploy-Mac` runner + `FACTORY_CD_ENABLED=true` + successful Deploy | WO-1094 |
 | 2026-09-14 | JS/TS security scan: npx-pinned eslint-plugin-security + API usage recording | WO-1105 |

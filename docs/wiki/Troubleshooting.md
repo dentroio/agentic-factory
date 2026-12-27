@@ -1,7 +1,7 @@
 ---
 title: "Troubleshooting"
 description: "Diagnosing and resolving common factory issues: startup, agents, CI failures, and Docker"
-last_verified: 2026-08-31
+last_verified: 2026-12-27
 covers_wos: []
 doc_owner: factory-team
 ---
@@ -59,16 +59,18 @@ Re-run setup to store credentials, then try `make up` again.
 
 ## Orchestrator shows "offline" in the dashboard
 
-The Overview tab's agent-runner badge says "Offline" when port 8101 is not responding. This is the draft server inside the agent-runner process — it means the agent-runner is not running.
+The Overview tab's agent-runner badge says "Offline" when no host draft server answers. The primary daemon defaults to `:8101`; per-backend runners use `:8102` (claude), `:8103` (cursor), `:8104` (codex), `:8105` (gemini). Offline means the agent-runner is not running.
 
 ```bash
-make agent-run
+make agent-status
+make agent-start     # if the daemon is loaded but stopped
+make agent-run       # foreground session
 ```
 
 The orchestrator itself (port 8100) is a Docker service and should always be up when `make up` has been run. If the orchestrator container itself is down:
 ```bash
 docker ps | grep orchestrator
-docker logs factory-orchestrator
+docker logs agentic-factory-orchestrator-1
 make restart
 ```
 
@@ -77,7 +79,7 @@ make restart
 The New WO form grays out backends that the draft server cannot find. The draft server probes each CLI at startup.
 
 **For subscription backends (claude, cursor):**
-1. Confirm the agent-runner is running (`make agent-run`).
+1. Confirm the agent-runner is running (`make agent-status`, then `make agent-start` or `make agent-run`).
 2. Check that the CLI is installed and in PATH: `which claude`, `which cursor`.
 3. Confirm you are logged in to the subscription service.
 
@@ -97,15 +99,20 @@ When the runner's container rebuild or CI gate fails mid-run, it automatically c
 If the auto-release did not fire (e.g., the runner process was killed before it could call the endpoint) and the WO shows as `in_progress` with no active agent:
 
 ```bash
-curl -X POST http://localhost:8100/api/dispatch/WO-NNN/retry
+# Orchestrator routes on :8100 require Authorization: Bearer <API_SECRET>
+# (Keychain service dentroio-factory after make agent-setup).
+curl -X POST http://localhost:8100/api/dispatch/WO-NNN/retry \
+  -H "Authorization: Bearer $API_SECRET"
 ```
 
 The runner also posts a `ci_analysis` thread message before releasing, so the reason for the failure is stored in the WO thread. On the next attempt, `format_prior_context()` injects this analysis into the agent's prompt alongside any prior reviewer rejection reasons.
 
 To inspect what failure context is queued for a WO's next attempt:
 ```bash
-curl -s http://localhost:8100/api/thread/WO-NNN/messages | python3 -m json.tool | grep -A5 '"type": "ci_analysis"'
-curl -s http://localhost:8100/api/validations | python3 -m json.tool | grep -A5 '"reject_reason"'
+curl -s http://localhost:8100/api/thread/WO-NNN/messages \
+  -H "Authorization: Bearer $API_SECRET" | python3 -m json.tool | grep -A5 '"type": "ci_analysis"'
+curl -s http://localhost:8100/api/validations \
+  -H "Authorization: Bearer $API_SECRET" | python3 -m json.tool | grep -A5 '"reject_reason"'
 ```
 
 ## WO stuck in "claimed" but agent isn't running
@@ -116,7 +123,8 @@ A WO in `claimed` or `in_progress` status with no recent heartbeat means the age
 
 **Restart the runner:**
 ```bash
-make agent-run
+make agent-status
+make agent-start
 ```
 
 The runner will re-claim the WO. The claim file (`docs/factory/runs/WO-NNN.json`) acts as a mutex — if it already exists, the runner will detect it is still the owner and continue rather than starting fresh.
@@ -169,13 +177,15 @@ The intelligence loop runs every 10 minutes (configurable via `INTELLIGENCE_INTE
 Check the last pass result from the factory floor's **Intelligence Loop** panel, or directly:
 
 ```bash
-curl -s http://localhost:8100/api/intelligence/status | python3 -m json.tool
+curl -s http://localhost:8100/api/intelligence/status \
+  -H "Authorization: Bearer $API_SECRET" | python3 -m json.tool
 ```
 
 To trigger a manual pass immediately:
 
 ```bash
-curl -s -X POST http://localhost:8100/api/intelligence/run
+curl -s -X POST http://localhost:8100/api/intelligence/run \
+  -H "Authorization: Bearer $API_SECRET"
 ```
 
 **No Anthropic key set:** The CI diagnosis and conflict WO description calls require `ANTHROPIC_API_KEY`. Without it, CI failures are ignored and conflict WOs get a generic description. Major-version Dependabot suppression is purely rule-based and always works.
@@ -185,7 +195,8 @@ curl -s -X POST http://localhost:8100/api/intelligence/run
 **WO stuck after max retries:** If an agent has failed 3 times on the same WO (default `MAX_RETRY_ATTEMPTS=3`), the claim endpoint returns HTTP 429. To force-clear the attempt counter:
 
 ```bash
-curl -s -X POST http://localhost:8100/api/dispatch/WO-NNN/reset
+curl -s -X POST http://localhost:8100/api/dispatch/WO-NNN/reset \
+  -H "Authorization: Bearer $API_SECRET"
 ```
 
 ## Dashboard data looks stale
@@ -198,7 +209,7 @@ The dashboard auto-refreshes every 60 seconds. If data looks wrong after more th
 
 If the orchestrator container is up but data is clearly wrong (e.g., a WO shows in-progress but the agent finished hours ago), check the orchestrator logs:
 ```bash
-docker logs factory-orchestrator --tail=100
+docker logs agentic-factory-orchestrator-1 --tail=100
 ```
 
 Look for errors in the poll cycle or database write operations.

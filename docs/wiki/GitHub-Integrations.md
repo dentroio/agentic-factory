@@ -1,7 +1,7 @@
 ---
 title: "GitHub Integrations"
 description: "Automated code review, planning, verification, and observability via GitHub Actions workflows"
-last_verified: 2026-09-20
+last_verified: 2026-12-27
 covers_wos:
   - WO-1106
 doc_owner: factory-team
