@@ -1,7 +1,7 @@
 ---
 title: "Adopting the factory"
 description: "Two-repo model: engine vs product, template vs BYO, what to copy and what not to"
-last_verified: 2026-12-28
+last_verified: 2026-12-29
 covers_wos:
   - WO-1008
   - WO-1052
@@ -46,6 +46,8 @@ Settings → **Authentication** has a product section that does the wiring for y
 
 If your product isn't ready yet, the Overview page shows a setup CTA linking straight to this flow instead of a confusing empty queue.
 
+Each coding agent's local draft server now binds its own port (Cursor 8101, Claude 8102, Codex 8103, Gemini 8104), so running multiple agents against the same engine checkout no longer causes `/api/product` (or any draft-server route) to go dark with a stray `{"detail":"Not Found"}` from a different agent's process holding the port.
+
 ## `factory doctor` and `factory init` (CLI alternative)
 
 Prefer the terminal? Two Makefile targets cover the same ground:
@@ -57,4 +59,20 @@ Prefer the terminal? Two Makefile targets cover the same ground:
   - the `verify` command's first token is runnable, or a matching Makefile target exists
   - the WO specs directory is present
   - optional `gh` reachability for product labels / WO path
-  - warns (does not fail) when `FACTORY_LEGACY_PRODUCT` is set for a non-mat
+  - warns (does not fail) when `FACTORY_LEGACY_PRODUCT` is set for a non-matching repo
+  - pass `--product PATH` to doctor a product tree directly, without relying on saved prefs (handy for CI or before you've pointed the engine anywhere)
+
+- **`make init`** (`scripts/factory_init.py`) — scaffolds a brand-new product repo: `docs/project_management/work_orders/`, `docs/factory/runs/`, `docs/factory/patterns.md`, a root `factory.yaml`, and `AGENT_PROCESS.md` (copied from the adopter kit). Takes a path argument (defaults to the current directory), plus non-interactive flags (`--name`, `--verify`, `--ui-url`, `--force`); add `--sample-wo` to also drop a minimal `WO-001-hello.md`. Refuses to overwrite existing files unless `--force` is passed, and prints next steps (creating labels, pointing engine prefs at the new repo, running `make doctor`).
+
+Run `make init` first on a fresh product repo, then `make doctor` to confirm the engine is wired to it correctly.
+
+## Only product Work Orders are queued
+
+Once the engine is pointed at your product, the orchestrator only accepts Work Orders that actually belong to that product:
+
+- `POST /api/queue` rejects (400) a WO number that has no matching spec file under your product's WO path.
+- `POST /api/claim` rejects (404) the same way.
+- `GET /api/next` never hands a runner a WO that isn't product-eligible.
+- Any queue row that loses its product spec (or was queued against the wrong repo) is auto-purged on the next poll, with the purge logged.
+
+This keeps engine-only Work Orders (specs that live in `agentic-factory` itself) from ever showing up as Open/Running/Stalled on your product's board, and stops a runner from re-claiming engine work against your product's local checkout.
