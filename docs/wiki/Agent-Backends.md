@@ -1,7 +1,7 @@
 ---
 title: "Agent Backends"
 description: "Claude, Cursor, Codex, Gemini, claude-api, cloud Codex dispatch, and Antares security review"
-last_verified: 2026-12-28
+last_verified: 2026-12-29
 covers_wos:
   - WO-1008
   - WO-1053
@@ -24,7 +24,7 @@ Backends execute Work Orders **against the product** (`GITHUB_REPO`), in a workt
 | `gemini` | Host CLI | Gemini Advanced + CLI |
 | `claude-api` | Docker → Anthropic API | `ANTHROPIC_API_KEY` in Settings |
 
-Subscription CLIs use **host** login cookies/tokens — Docker never mounts them. Each host backend runs its own draft server on a dedicated port — primary daemon `:8101`, claude `:8102`, cursor `:8103`, codex `:8104`, gemini `:8105` — that bridges orchestrator → host CLI. Ports are unique per backend (WO-1092) so running multiple agents at once no longer causes one to silently fail with "address already in use." A bind failure now also logs which port collided and a remediation hint (check `lsof`, stop the conflicting agent).
+Subscription CLIs use **host** login cookies/tokens — Docker never mounts them. Each host backend runs its own draft server on a dedicated port — cursor `:8101`, claude `:8102`, codex `:8103`, gemini `:8104` — that bridges orchestrator → host CLI. Ports are unique per backend (WO-1092) so running multiple agents at once no longer causes one to silently fail with "address already in use." A bind failure now also logs which port collided and a remediation hint (check `lsof`, stop the conflicting agent).
 
 Disable unused providers so dispatch never selects them. Preferred backend: **Settings → Agents** (also in `~/.config/factory-agent/prefs`).
 
@@ -82,26 +82,4 @@ Configure Antares in **Settings → Agents → Reviewer Assignments**:
 | Mode | Advisory, or Blocking on configured severities |
 | Blocking severities | CRITICAL / HIGH / MEDIUM / LOW (when mode is Blocking) |
 
-**Test Antares Connection** checks reachability and (if the endpoint exposes `/health` or `/v1/models`) reports available models — without running a full review.
-
-Model profile recommendations:
-
-| Hardware | Recommended profile |
-|----------|---------------------|
-| Apple M1 + ≤8GB RAM | Antares 350M |
-| Apple M1/M2/M3 + ≥16GB RAM | Antares 1B |
-| Unknown / remote hardware | Factory shows the configured model with a warning it cannot verify remote hardware suitability |
-
-Corresponding env vars (agent-runner):
-
-```text
-ANTARES_ENABLED=false
-ANTARES_BASE_URL=http://localhost:8000
-ANTARES_MODEL=fdtn-ai/antares-350m | fdtn-ai/antares-1b | custom
-ANTARES_API_KEY=
-ANTARES_TIMEOUT_SECONDS=120
-ANTARES_MODE=advisory | blocking
-ANTARES_BLOCKING_SEVERITIES=CRITICAL,HIGH
-```
-
-Advisory mode never blocks validation solely because Antares found issues or failed to respond — findings still post to the WO thread. Blocking mode fails `security_passed` when configured severities are found, or when Antares is required but unreachable. Antares findings are included in the existing security-reviewer thread format alongside prior Bandit/Semgrep/JS scanner findings, and count toward the quality gate's `finding_count`. Existing Bandit, Semgrep, JS security scan, and Claude/Codex/Cursor/Gemini reviewer behavior is unchanged when Antares is disabled.
+**Test Antares Connection** checks reachability and (if the endpoint exposes `/health` or `/v
