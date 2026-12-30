@@ -1,7 +1,7 @@
 ---
 title: "Agent Backends"
 description: "Claude, Cursor, Codex, Gemini, claude-api, cloud Codex dispatch, and Antares security review"
-last_verified: 2026-12-29
+last_verified: 2026-12-30
 covers_wos:
   - WO-1008
   - WO-1053
@@ -82,4 +82,12 @@ Configure Antares in **Settings → Agents → Reviewer Assignments**:
 | Mode | Advisory, or Blocking on configured severities |
 | Blocking severities | CRITICAL / HIGH / MEDIUM / LOW (when mode is Blocking) |
 
-**Test Antares Connection** checks reachability and (if the endpoint exposes `/health` or `/v
+**Test Antares Connection** checks reachability and, if the endpoint exposes `/health` or `/v1/models`, surfaces model availability and basic status without running a full review. For local mode, the UI recommends Antares 350M or 1B from Mac hardware (e.g. Apple M1 ≤ 8GB → 350M, ≥ 16GB → 1B); for network mode it does not guess remote specs — it probes `/health` / `/v1/models` when the remote server exposes them, and otherwise shows the configured model with a warning that remote hardware can't be verified.
+
+### Behavior
+
+- Only the Security reviewer in `review_chain.py` can route to Antares; findings are posted to the WO thread in the existing review-thread format, alongside prior Bandit/Semgrep/JS findings given as context.
+- `quality_gate.py` can optionally run an Antares scan in parallel with CI/Bandit/Semgrep/JS, scoped to the changed diff. It contributes `antares_findings`, `antares_error`, and `antares_passed` to the gate result.
+- **Advisory mode** (default when enabled): findings are visible in the WO thread but never block `security_passed`.
+- **Blocking mode**: `security_passed` fails when configured severities (CRITICAL/HIGH/MEDIUM/LOW) are found, and fails closed if Antares is required but unreachable.
+- Existing Bandit, Semgrep, JS security scan, and Claude/Codex/Cursor/Gemini reviewer behavior is unchanged when Antares is disabled.
