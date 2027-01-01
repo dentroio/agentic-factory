@@ -1,5 +1,5 @@
 httpx>=0.29.0
-python-dotenv>=1.2.4
+python-dotenv>=1.2.5
 bandit>=1.9.4
 openai>=1.109.1
 anthropic>=0.125.0
