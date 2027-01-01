@@ -1,5 +1,5 @@
 httpx>=0.29.0
-apscheduler>=3.11.3
+apscheduler>=3.11.4
 python-dotenv>=1.2.4
 fastapi>=0.168.0
 uvicorn>=0.56.0
